@@ -162,12 +162,15 @@ function checkAnswer(selected, correct, area) {
         // Medal awards and celebrations with flower blast
         if (artifactsCollected === 3) {
             silverMedal.style.display = 'block';
+            earnBadge('Silver Medal');
             showCelebration('You’ve earned the Silver Medal!');
         } else if (artifactsCollected === 5) {
             goldMedal.style.display = 'block';
+            earnBadge('Gold Medal');
             showCelebration('You’ve earned the Gold Medal!');
         } else if (artifactsCollected === 7) {
             platinumMedal.style.display = 'block';
+            earnBadge('Platinum Medal');
             endGame();
         }
     } else {
@@ -219,87 +222,59 @@ function endGame() {
 
 
 
-function switchView(view) {
-  document.querySelectorAll('.view').forEach(v => v.style.display = 'none');
-  document.getElementById(`${view}-view`).style.display = 'block';
+async function showBadges() {
+    const badgeList = document.getElementById('badge-list');
+    if (!badgeList) return;
+
+    try {
+        const response = await fetch('/api/me/badges', {
+            credentials: 'same-origin'
+        });
+        if (!response.ok) {
+            badgeList.innerHTML = '';
+            return;
+        }
+
+        const data = await response.json();
+        badgeList.innerHTML = '';
+        data.badges.forEach(badge => {
+            const li = document.createElement('li');
+            li.textContent = badge.name;
+            badgeList.appendChild(li);
+        });
+    } catch (error) {
+        console.error('Could not load badges:', error);
+    }
 }
 
-function signUp() {
-  const username = document.getElementById('signup-username').value;
-  const email = document.getElementById('signup-email').value;
-  const password = document.getElementById('signup-password').value;
+async function earnBadge(badgeName) {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+    if (!csrfToken) {
+        console.error('Missing CSRF token; badge was not saved.');
+        return;
+    }
 
-  if (!username || !email || !password) {
-    alert("Please fill all fields");
-    return;
-  }
+    try {
+        const response = await fetch('/api/me/badges', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify({ badge: badgeName })
+        });
 
-  let users = JSON.parse(localStorage.getItem('tatva-users') || '{}');
-  if (users[username]) {
-    alert("Username already exists");
-    return;
-  }
+        if (!response.ok) {
+            const result = await response.json().catch(() => ({}));
+            throw new Error(result.error || 'Badge could not be saved');
+        }
 
-  users[username] = {
-    email,
-    password,
-    badges: []
-  };
-
-  localStorage.setItem('tatva-users', JSON.stringify(users));
-  alert("Signup successful!");
-  switchView('login');
+        await showBadges();
+    } catch (error) {
+        console.error('Could not save badge:', error);
+    }
 }
-
-function login() {
-  const username = document.getElementById('login-username').value;
-  const password = document.getElementById('login-password').value;
-
-  let users = JSON.parse(localStorage.getItem('tatva-users') || '{}');
-  if (!users[username] || users[username].password !== password) {
-    alert("Invalid credentials");
-    return;
-  }
-
-  localStorage.setItem('tatva-current-user', username);
-  document.getElementById('current-username').textContent = username;
-  switchView('game');
-  showBadges();
-}
-
-function logout() {
-  localStorage.removeItem('tatva-current-user');
-  switchView('login');
-}
-
-function showBadges() {
-  const username = localStorage.getItem('tatva-current-user');
-  const users = JSON.parse(localStorage.getItem('tatva-users') || '{}');
-  const user = users[username];
-
-  const badgeList = document.getElementById('badge-list');
-  badgeList.innerHTML = "";
-
-  user.badges.forEach(badge => {
-    const li = document.createElement('li');
-    li.textContent = badge;
-    badgeList.appendChild(li);
-  });
-}
-
-// Example: Call this function from the game when a badge is earned
-function earnBadge(badgeName) {
-  const username = localStorage.getItem('tatva-current-user');
-  let users = JSON.parse(localStorage.getItem('tatva-users') || '{}');
-  if (!users[username].badges.includes(badgeName)) {
-    users[username].badges.push(badgeName);
-    localStorage.setItem('tatva-users', JSON.stringify(users));
-    showBadges();
-    alert(`You've earned a new badge: ${badgeName}`);
-  }
-}
-
-
 
 // Restart game
 function restartGame() {
@@ -308,3 +283,4 @@ function restartGame() {
 
 // Start the game
 initGame();
+showBadges();
