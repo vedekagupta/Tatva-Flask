@@ -3,32 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
     <title>Sanskrit Wisdom Quest</title>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
+    <style>
+        .tatva-account-bar { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; padding:14px 5%; background:#221d18; color:#fff; }
+        .tatva-account-bar .brand { font-family:Georgia,serif; letter-spacing:.12em; }
+        .tatva-account-bar .identity { margin-left:12px; color:#e8dfd0; }
+        .tatva-account-bar .actions { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+        .tatva-account-bar #badge-list { display:inline-flex; gap:10px; margin:0 0 0 10px; padding:0; list-style:none; }
+        .tatva-account-bar form { margin:0; }
+        .tatva-account-bar button { padding:8px 14px; border:1px solid #d8c3a8; border-radius:8px; background:transparent; color:#fff; cursor:pointer; }
+    </style>
 </head>
 <body>
-
-  <meta name="csrf-token" content="{{ csrf_token }}">
-</head>
-<body>
-    <header class="tatva-account-bar" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 5%;background:#221d18;color:#fff;">
+    <header class="tatva-account-bar">
         <div>
-            <strong style="font-family:Georgia,serif;letter-spacing:.12em;">TATVA</strong>
-            <span style="margin-left:12px;color:#e8dfd0;">Signed in as <strong>{{ g.current_user["username"] }}</strong></span>
+            <strong class="brand">TATVA</strong>
+            <span class="identity">Signed in as <strong>{{ g.current_user["username"] }}</strong></span>
         </div>
-        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <div class="actions">
             <div>
                 <strong>Badges earned</strong>
-                <ul id="badge-list" style="display:inline-flex;gap:10px;margin:0 0 0 10px;padding:0;list-style:none;"></ul>
+                <ul id="badge-list"></ul>
             </div>
-            <form method="post" action="{{ url_for('auth.logout') }}" style="margin:0;">
+            <form method="post" action="{{ url_for('auth.logout') }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                <button type="submit" style="padding:8px 14px;border:1px solid #d8c3a8;border-radius:8px;background:transparent;color:#fff;cursor:pointer;">Log out</button>
+                <button type="submit">Log out</button>
             </form>
         </div>
     </header>
-
     <div class="game-container">
         <div class="game-header">
             <h1>Sanskrit Wisdom Quest</h1>
