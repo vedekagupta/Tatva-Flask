@@ -3,7 +3,10 @@ import json
 import os
 import sqlite3
 
+from auth import get_csrf_token, login_required, register_auth
+
 app = Flask(__name__)
+register_auth(app)
 
 # === ROUTES FOR PAGES === #
 @app.route('/index')
@@ -27,8 +30,9 @@ def timeline():
     return render_template('timeline.html')
 
 @app.route('/game')
+@login_required
 def game():
-    return render_template('game.html')
+    return render_template('game.html', csrf_token=get_csrf_token())
 
 @app.route('/tourism')
 def tourism():
