@@ -9,20 +9,25 @@
 </head>
 <body>
 
-  <!-- Game View (already in your game) -->
-  <div id="game-view" class="view" style="display:none;">
-    <!-- Include your game UI here -->
-    <h2>Welcome, <span id="current-username"></span>!</h2>
-    <button onclick="logout()">Logout</button>
-    <div id="game-container">
-      <!-- your game HTML here -->
-    </div>
-    <div id="badge-section">
-      <h3>Badges Earned</h3>
-      <ul id="badge-list"></ul>
-    </div>
-  </div>
-
+  <meta name="csrf-token" content="{{ csrf_token }}">
+</head>
+<body>
+    <header class="tatva-account-bar" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 5%;background:#221d18;color:#fff;">
+        <div>
+            <strong style="font-family:Georgia,serif;letter-spacing:.12em;">TATVA</strong>
+            <span style="margin-left:12px;color:#e8dfd0;">Signed in as <strong>{{ g.current_user["username"] }}</strong></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+            <div>
+                <strong>Badges earned</strong>
+                <ul id="badge-list" style="display:inline-flex;gap:10px;margin:0 0 0 10px;padding:0;list-style:none;"></ul>
+            </div>
+            <form method="post" action="{{ url_for('auth.logout') }}" style="margin:0;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" style="padding:8px 14px;border:1px solid #d8c3a8;border-radius:8px;background:transparent;color:#fff;cursor:pointer;">Log out</button>
+            </form>
+        </div>
+    </header>
 
     <div class="game-container">
         <div class="game-header">
